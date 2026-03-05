@@ -1,6 +1,14 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verifyToken } from "@/lib/jwt";
+
+function extractToken(req: Request) {
+  const authHeader = req.headers.get("authorization");
+  if (authHeader?.startsWith("Bearer ")) return authHeader.split(" ")[1];
+  const cookieToken = cookies().get("token")?.value;
+  return cookieToken || "";
+}
 
 export async function GET(req: Request) {
   try {
@@ -17,11 +25,9 @@ export async function GET(req: Request) {
       return NextResponse.json({ teamMembers });
     }
 
-    const authHeader = req.headers.get("authorization");
-    if (!authHeader)
+    const token = extractToken(req);
+    if (!token)
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-    const token = authHeader.split(" ")[1];
     const decoded = verifyToken(token);
 
     if (!decoded)

@@ -1,14 +1,22 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getUserFromToken } from "@/lib/auth";
 import { calculateTaskRisk, summarizeRisks } from "@/lib/risk";
+
+function extractToken(req: Request) {
+  const authHeader = req.headers.get("authorization");
+  if (authHeader?.startsWith("Bearer ")) return authHeader.split(" ")[1];
+  const cookieToken = cookies().get("token")?.value;
+  return cookieToken || "";
+}
 
 /**
  * GET /api/tasks
  */
 export async function GET(req: Request) {
   try {
-    const token = req.headers.get("authorization")?.split(" ")[1] || "";
+    const token = extractToken(req);
     const user = token ? await getUserFromToken(token) : null;
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
@@ -148,7 +156,7 @@ export async function GET(req: Request) {
  */
 export async function POST(req: Request) {
   try {
-    const token = req.headers.get("authorization")?.split(" ")[1] || "";
+    const token = extractToken(req);
     const user = token ? await getUserFromToken(token) : null;
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
@@ -275,7 +283,7 @@ export async function POST(req: Request) {
  */
 export async function PUT(req: Request) {
   try {
-    const token = req.headers.get("authorization")?.split(" ")[1] || "";
+    const token = extractToken(req);
     const user = token ? await getUserFromToken(token) : null;
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 

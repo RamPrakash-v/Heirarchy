@@ -64,11 +64,17 @@ export default function DashboardPage() {
       if (!token) return [] as any[];
 
       const res = await fetch("/api/projects", {
+        credentials: "include",
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
 
       if (!res.ok) {
+        if (res.status === 401) {
+          localStorage.removeItem("token");
+          router.push("/login");
+          return [] as any[];
+        }
         throw new Error(data.error || "Failed to fetch projects");
       }
 
@@ -88,11 +94,17 @@ export default function DashboardPage() {
       if (!token) return [] as any[];
 
       const res = await fetch("/api/tasks", {
+        credentials: "include",
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
 
       if (!res.ok) {
+        if (res.status === 401) {
+          localStorage.removeItem("token");
+          router.push("/login");
+          return [] as any[];
+        }
         throw new Error(data.error || "Failed to fetch tasks");
       }
 
@@ -154,7 +166,8 @@ export default function DashboardPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.error || "Failed to invite team lead");
+        const serverDetail = data?.details ? ` (${data.details})` : "";
+        throw new Error((data?.error || "Failed to invite team lead") + serverDetail);
       }
 
       setInviteSuccess("Invitation sent successfully. The team lead will receive credentials via email.");
@@ -219,7 +232,7 @@ export default function DashboardPage() {
 
 
   return (
-    <div className="flex min-h-screen bg-gradient-to-br from-gray-50 via-white to-blue-50 transition-colors duration-200">
+    <div className="flex min-h-screen bg-linear-to-br from-gray-50 via-white to-blue-50 transition-colors duration-200">
       {/* Sidebar */}
       <Sidebar />
 
@@ -236,7 +249,7 @@ export default function DashboardPage() {
             <>
               {/* Header */}
               <div className="mb-8">
-                <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-2">
+                <h1 className="text-3xl font-bold bg-linear-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-2">
                   Dashboard
                 </h1>
                 <p className="text-gray-700">
@@ -296,7 +309,7 @@ export default function DashboardPage() {
               </div>
 
               {/* Role-specific message */}
-              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-4 mb-8 transition-colors duration-200">
+              <div className="bg-linear-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-4 mb-8 transition-colors duration-200">
                 <p className="text-gray-700 text-sm">
                   {currentUser?.role === "MANAGER" && "You can create projects and assign them to your Team Leads."}
                   {currentUser?.role === "TEAM_LEAD" && "You can create projects and tasks for your team members."}
@@ -310,7 +323,7 @@ export default function DashboardPage() {
                 {(currentUser?.role === "MANAGER" || currentUser?.role === "INDIVIDUAL" || currentUser?.role === "TEAM_LEAD") && (
                   <button
                     onClick={() => router.push("/projects")}
-                    className="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white p-4 rounded-xl text-left transition-all duration-200 shadow-md hover:shadow-lg"
+                    className="bg-linear-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white p-4 rounded-xl text-left transition-all duration-200 shadow-md hover:shadow-lg"
                   >
                     <div className="text-2xl mb-2">➕</div>
                     <div className="font-semibold text-lg">Create New Project</div>
@@ -320,7 +333,7 @@ export default function DashboardPage() {
                 
                 <button
                   onClick={() => router.push("/tasks")}
-                  className="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white p-4 rounded-xl text-left transition-all duration-200 shadow-md hover:shadow-lg"
+                  className="bg-linear-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white p-4 rounded-xl text-left transition-all duration-200 shadow-md hover:shadow-lg"
                 >
                   <div className="text-2xl mb-2">✓</div>
                   <div className="font-semibold text-lg">
@@ -440,7 +453,7 @@ export default function DashboardPage() {
               ) : currentUser?.role === "TEAM_MEMBER" ? (
                 // Team Member View: Projects from TL + assigned tasks
                 <div className="space-y-6">
-                  <div className="bg-gradient-to-r from-indigo-50 via-blue-50 to-emerald-50 border border-indigo-200 rounded-xl p-4 transition-colors duration-200">
+                  <div className="bg-linear-to-r from-indigo-50 via-blue-50 to-emerald-50 border border-indigo-200 rounded-xl p-4 transition-colors duration-200">
                     <p className="text-sm text-gray-700">
                       Projects your Team Lead assigns appear below with a live progress bar. Update your task statuses to keep the project bar in sync for your TL.
                     </p>
@@ -454,7 +467,7 @@ export default function DashboardPage() {
 
                   <div>
                     <h2 className="text-2xl font-semibold mb-4 text-gray-900">My Tasks</h2>
-                    <div className="bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-xl p-4 mb-4 transition-colors duration-200">
+                    <div className="bg-linear-to-r from-green-50 to-emerald-50 border border-green-200 rounded-xl p-4 mb-4 transition-colors duration-200">
                       <p className="text-sm text-gray-700">
                         <strong>Manage your tasks:</strong> View tasks assigned by your Team Lead and your personal tasks. Update task statuses and create sub-tasks to organize your work. All updates and sub-tasks are visible to your Team Lead for tracking progress.
                       </p>
