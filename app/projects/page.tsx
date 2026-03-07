@@ -78,7 +78,7 @@ export default function ProjectsPage() {
     currentUser?.role === "TEAM_LEAD";
 
   return (
-    <div className="flex min-h-screen bg-gradient-to-br from-gray-50 via-white to-blue-50 transition-colors duration-200">
+    <div className="flex min-h-screen bg-linear-to-br from-gray-50 via-white to-blue-50 transition-colors duration-200">
       {/* Sidebar */}
       <Sidebar />
 
@@ -87,7 +87,7 @@ export default function ProjectsPage() {
         <Navbar />
 
         <main className="flex-1 p-6 overflow-y-auto">
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-6">
+            <h1 className="text-3xl font-bold bg-linear-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-6">
             Projects Overview
           </h1>
 
@@ -100,7 +100,7 @@ export default function ProjectsPage() {
                 </h2>
                 <button
                   onClick={() => setShowCreateModal(true)}
-                  className="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white px-4 py-2 rounded-lg font-semibold transition-all duration-200 shadow-sm hover:shadow-md"
+                  className="bg-linear-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white px-4 py-2 rounded-lg font-semibold transition-all duration-200 shadow-sm hover:shadow-md"
                 >
                   Create Project
                 </button>

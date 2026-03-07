@@ -16,3 +16,9 @@ pnpm-debug.log*
 package-lock.json
 /.idea
 /.vscode
+prisma/dev.db
+.terraform/
+terraform.tfstate
+terraform.tfstate.*
+*.tfstate.backup
+terraform.tfvars

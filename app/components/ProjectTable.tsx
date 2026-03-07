@@ -168,7 +168,7 @@ export default function ProjectTable({ projects = [], currentUser, onRefresh }: 
                         </div>
                         <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-gradient-to-r from-blue-500 to-emerald-500"
+                            className="h-full bg-linear-to-r from-blue-500 to-emerald-500"
                             style={{ width: `${progress}%` }}
                           />
                         </div>

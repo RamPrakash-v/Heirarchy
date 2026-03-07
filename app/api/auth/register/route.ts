@@ -6,6 +6,7 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
     const { email, password, name, role, organizationName, tlIdWithinOrg, teamLeadId } = body;
+    const tlIdNumber = tlIdWithinOrg !== undefined && tlIdWithinOrg !== null ? Number(tlIdWithinOrg) : undefined;
 
     if (!email || !password || !role) {
       return NextResponse.json(
@@ -33,6 +34,14 @@ export async function POST(req: Request) {
           { error: "Organization name is required for Manager role" },
           { status: 400 }
         );
+
+      const existingOrg = await prisma.organization.findUnique({ where: { name: organizationName } });
+      if (existingOrg) {
+        return NextResponse.json(
+          { error: "Organization name is already in use. Please choose another name or contact your manager." },
+          { status: 409 }
+        );
+      }
 
       // Step 1: Create the Manager user
       const manager = await prisma.user.create({
@@ -110,14 +119,27 @@ export async function POST(req: Request) {
     /* 🧩 ROLE: TEAM_MEMBER — Joins existing TL’s team                             */
     /* -------------------------------------------------------------------------- */
     if (role === "TEAM_MEMBER") {
-      if (!tlIdWithinOrg)
+      if (!organizationName)
+        return NextResponse.json(
+          { error: "Organization name is required for Team Member" },
+          { status: 400 }
+        );
+
+      if (tlIdNumber === undefined || Number.isNaN(tlIdNumber))
         return NextResponse.json(
           { error: "Team Lead ID is required for Team Member" },
           { status: 400 }
         );
 
+      const org = await prisma.organization.findUnique({ where: { name: organizationName } });
+      if (!org)
+        return NextResponse.json(
+          { error: "Organization not found. Please verify the organization name." },
+          { status: 400 }
+        );
+
       const lead = await prisma.user.findFirst({
-        where: { tlIdWithinOrg, role: "TEAM_LEAD" },
+        where: { tlIdWithinOrg: tlIdNumber, role: "TEAM_LEAD", organizationId: org.id },
       });
 
       if (!lead)
@@ -159,6 +181,17 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid role" }, { status: 400 });
   } catch (error: any) {
     console.error("Register Error:", error);
+
+    if (error?.code === "P2002") {
+      const target = Array.isArray(error?.meta?.target) ? error.meta.target.join(", ") : String(error?.meta?.target || "");
+      const message = target.includes("email")
+        ? "Email already registered"
+        : target.includes("name")
+        ? "Organization name is already taken"
+        : "A unique constraint was violated";
+      return NextResponse.json({ error: message }, { status: 409 });
+    }
+
     return NextResponse.json(
       { error: "Registration failed", details: error.message },
       { status: 500 }
